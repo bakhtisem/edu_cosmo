@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>EduCosmo Maktabi</title>
+<style>
+  :root{--bg1:#0f1724;--bg2:#1b2743;--card:#111a2e;--panel:#0b1220;
+    --accent:#06b6d4;--accent-hover:#0891b2;--muted:#e6eef6;}
+  body{margin:0;font-family:Arial, sans-serif;background:linear-gradient(135deg,var(--bg1),var(--bg2));
+    color:var(--muted);display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;}
+  .floating-text{position:fixed;top:18px;left:18px;font-size:26px;font-weight:700;color:#f0f0f0;
+    z-index:999;animation:floatText 6s ease-in-out infinite;pointer-events:none;display:flex;gap:3px;align-items:flex-start}
+  .floating-text span{position:relative;display:inline-block}
+  .floating-text span.cap::after{content:"🎓";position:absolute;top:-28px;left:-6px;font-size:30px}
+  @keyframes floatText{0%{transform: translateY(0) rotate(0deg);}25%{transform: translateY(-8px) rotate(-2deg);}
+    50%{transform: translateY(6px) rotate(1deg);}75%{transform: translateY(-4px) rotate(-1deg);}100%{transform: translateY(0) rotate(0deg)}}
+  .container{width:95%;max-width:980px;background:var(--card);padding:22px;border-radius:14px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.6);position:relative}
+  .header{display:flex;gap:12px;justify-content:center;margin-bottom:18px;flex-wrap:wrap}
+  .tab{padding:12px 22px;border-radius:24px;cursor:pointer;color:#041025;font-weight:700;transition:0.18s;
+    text-align:center;font-size:15px}
+  .tab.platform{background:#6bcb77}
+  .tab.asoschi{background:#ffd166}
+  .tab.online{background:#f472b6}
+  .tab.contact{background:#06b6d4}
+  .tab:hover{transform:scale(1.03);opacity:.9}
+  .content{background:var(--panel);padding:18px;border-radius:10px;min-height:320px;position:relative}
+  .clock{position:absolute;top:14px;right:18px;font-size:13px;color:#ffd166;font-weight:700}
+  .center-actions{text-align:center;margin-top:42px}
+  .big-btn{padding:12px 22px;border-radius:10px;border:none;background:var(--accent);color:#031024;
+    font-weight:800;cursor:pointer;font-size:15px}
+  .big-btn:hover{background:var(--accent-hover);color:#fff}
+  .small-btn{padding:8px 12px;border-radius:8px;border:none;background:var(--accent);color:#031024;font-weight:700;cursor:pointer}
+  .small-btn:hover{background:var(--accent-hover);color:#fff}
+  input{padding:10px;border-radius:8px;border:1px solid #3a3f4a;background:#0b1220;color:var(--muted);width:100%;box-sizing:border-box}
+  label{font-weight:700;font-size:13px;display:block;margin-bottom:6px}
+  .list{margin-top:12px}
+  .item{background:rgba(255,255,255,0.03);padding:10px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .muted{color:#9aa6bf;font-size:13px}
+  .section{margin-top:14px}
+  .success{background:#062e16;padding:10px;border-radius:8px;color:#c6f6d5;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="floating-text" aria-hidden>
+  <span class="letter-e cap">E</span><span>d</span><span>u</span><span class="letter-c">C</span><span>o</span><span>s</span><span>m</span><span>o</span><span>M</span><span>a</span><span>k</span><span>t</span><span>a</span><span>b</span><span>i</span>
+</div>
+<div class="container" id="app">
+  <div class="header" id="menuHeader">
+    <div class="tab platform" id="tabPlatform">Platformamiz</div>
+    <div class="tab asoschi" id="tabAsoschi">Asoschi</div>
+    <div class="tab online" id="tabOnline">Online darslar</div>
+    <div class="tab contact" id="tabContact">Mentor bilan aloqa</div>
+  </div>
+  <div class="content" id="contentArea"></div>
+</div>
+<script>
+const LS_USERS = 'eca_users';
+const LS_LESSONS = 'eca_lessons';
+const LS_TESTS = 'eca_tests';
+
+if(!localStorage.getItem(LS_USERS)) localStorage.setItem(LS_USERS, JSON.stringify([]));
+if(!localStorage.getItem(LS_LESSONS)) localStorage.setItem(LS_LESSONS, JSON.stringify(["Koreys tili"]));
+if(!localStorage.getItem(LS_TESTS)) localStorage.setItem(LS_TESTS, JSON.stringify([]));
+
+let users = JSON.parse(localStorage.getItem(LS_USERS));
+let lessons = JSON.parse(localStorage.getItem(LS_LESSONS));
+let tests = JSON.parse(localStorage.getItem(LS_TESTS));
+let currentUser = null;
+
+const contentArea=document.getElementById('contentArea');
+
+function updateClock(){
+  const now=new Date();
+  const opt={year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'};
+  const c=document.getElementById('clock'); if(c) c.textContent=now.toLocaleString('uz-UZ',opt);
+}
+setInterval(updateClock,1000);
+
+function renderHome(){
+  contentArea.innerHTML=`
+    <div class="clock" id="clock"></div>
+    <h3> EduCosmo Maktabi onlayn platformamizga xush kelibsiz!</h3>
+    <p class="muted">Ro'yhatdan o'ting va darslarga kirish uchun shaxsiy raqam oling.</p>
+    <div class="center-actions">
+      <button class="big-btn" id="centerRegisterBtn">Ro'yhatdan o'tish</button>
+    </div>`;
+  document.getElementById('centerRegisterBtn').addEventListener('click',openRegisterForm);
+  updateClock();
+}
+
+function backBtn(){return `<div style="margin-top:15px;text-align:center"><button class="small-btn" id="backBtn">Ortga</button></div>`;}
+function addBack(action){document.getElementById('backBtn').addEventListener('click',action);}
+
+function renderPlatform(){
+  contentArea.innerHTML=`<div class="clock" id="clock"></div>
+    <h3>EduCosmoAcademy platformasi</h3>
+    <p class="muted">Til o‘rganish, AI va texnologiya darslari mavjud.</p>
+    ${backBtn()}`;
+  addBack(renderHome); updateClock();
+}
+function renderAsoschi(){
+  contentArea.innerHTML=`<div class="clock" id="clock"></div>
+    <h3>Asoschi — Bakhtiyorjon Zokirov</h3>
+    <p>Men: Bakhtiyorjon Zokirov, 24 yosh. Yeungjin universitetida AI va Big Data bo‘yicha tahsil olyapman.</p>
+    ${backBtn()}`;
+  addBack(renderHome); updateClock();
+}
+function renderOnline(){
+  let listHtml=lessons.map(l=>`<div class="item"><div>${l}</div><div><button class="small-btn open-lesson" data-lesson="${l}">Bosish</button></div></div>`).join('');
+  contentArea.innerHTML=`<div class="clock" id="clock"></div>
+    <h3>Online darslar</h3><div class="list">${listHtml}</div>${backBtn()}`;
+  document.querySelectorAll('.open-lesson').forEach(b=>b.addEventListener('click',()=>openLessonFlow(b.dataset.lesson)));
+  addBack(renderHome); updateClock();
+}
+function renderContact(){
+  contentArea.innerHTML=`<div class="clock" id="clock"></div>
+    <h3>Mentor bilan aloqa</h3>
+    <p class="muted">Telegram: <a href="https://t.me/Baxti0430" target="_blank">t.me/Baxti0430</a></p>
+    ${backBtn()}`;
+  addBack(renderHome); updateClock();
+}
+
+function openRegisterForm(){
+  contentArea.innerHTML=`
+    <div class="clock" id="clock"></div>
+    <h3>Ro'yhatdan o'tish</h3>
+    <label>Ism</label><input id="regIsm"/>
+    <label>Familiya</label><input id="regFam"/>
+    <label>Telefon</label><input id="regTel"/>
+    <label>Qaysi til</label><input id="regLang"/>
+    <div style="margin-top:10px;text-align:center">
+      <button class="big-btn" id="doRegisterBtn">Ro'yhatdan o'tish</button>
+    </div>
+    ${backBtn()}`;
+  document.getElementById('doRegisterBtn').addEventListener('click',doRegisterSubmit);
+  addBack(renderHome); updateClock();
+}
+function doRegisterSubmit(){
+  const ism=document.getElementById('regIsm').value.trim();
+  const fam=document.getElementById('regFam').value.trim();
+  const tel=document.getElementById('regTel').value.trim();
+  const lang=document.getElementById('regLang').value.trim();
+  if(!ism||!fam||!tel||!lang){alert("Barcha maydonlarni to'ldiring");return;}
+  const id=Math.floor(1000+Math.random()*9000);
+  const newUser={ism,familiya:fam,tel,lang,id};
+  users.push(newUser); localStorage.setItem(LS_USERS,JSON.stringify(users));
+  currentUser=newUser;
+  contentArea.innerHTML=`<div class="clock" id="clock"></div>
+    <h3>Tabriklaymiz!</h3>
+    <div class="success">Hurmatli ${ism}, siz ro'yhatdan muvaffaqiyatli o'tdingiz.<br>Shaxsiy raqamingiz: <b>${id}</b></div>
+    <div style="margin-top:12px;text-align:center">
+      <button class="big-btn" id="goToLessonsBtn">Darslarga o'tish</button>
+    </div>${backBtn()}`;
+  document.getElementById('goToLessonsBtn').addEventListener('click',()=>openLessonFlow(lang));
+  addBack(renderHome); updateClock();
+}
+
+function openLessonFlow(lesson){
+  if(!currentUser){alert("Iltimos, avval ro'yhatdan o'ting"); return;}
+  const code=prompt("4 xonali shaxsiy raqamingizni kiriting:");
+  if(code==currentUser.id){showLessonContent(lesson);}else{alert("Xato raqam!");}
+}
+function showLessonContent(lesson){
+  let lessonTests=tests.filter(t=>t.lesson===lesson);
+  contentArea.innerHTML=`<div class="clock" id="clock"></div>
+    <h3>${lesson} — dars kontenti</h3>
+    <div class="section"><b>Telegram havola:</b><div class="list"><div class="item"><a href="https://t.me/Haeunda9/38" target="_blank">1-darsga o‘tish</a></div></div></div>
+    <div class="section"><b>Testlar:</b><div class="list">${lessonTests.map(t=>`<div class="item"><b>Savol:</b> ${t.q}<br><span class="muted">Javob: ${t.a}</span></div>`).join('')||'<div class="muted">Testlar mavjud emas</div>'}</div></div>
+    ${backBtn()}`;
+  addBack(renderOnline); updateClock();
+}
+
+window.addEventListener('DOMContentLoaded',renderHome);
+
+document.getElementById('tabPlatform').addEventListener('click',renderPlatform);
+document.getElementById('tabAsoschi').addEventListener('click',renderAsoschi);
+document.getElementById('tabOnline').addEventListener('click',renderOnline);
+document.getElementById('tabContact').addEventListener('click',renderContact);
+</script>
+</body>
+</html>
